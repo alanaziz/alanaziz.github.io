@@ -23,7 +23,7 @@ RØDE, DJI, Insta360, Hollyland, Comica, Maono, Ugreen, Ulanzi, Xiaomi, Redmi, V
 
 ## Work with me
 
-Tell me about your brand and I'll send my media kit to your inbox: [partnership inquiry form](https://alanaziz.com/#contact).
+Tell me about your brand and I'll reply to you myself: [partnership inquiry form](https://alanaziz.com/#contact).
 
 ## Pages
 
