@@ -52,7 +52,7 @@
         }
         form.reset();
         started = Date.now();
-        say('Got it! My full media kit is on its way to your inbox. No fluff and talk soon, ya.', 'ok');
+        say('Got it! I’ll read it and reply to you myself. No fluff and talk soon, ya.', 'ok');
       })
       .catch(function (err) {
         say(err.message && err.message !== 'Failed to fetch' ? err.message : 'Couldn’t reach the server. Please email inquiry@alanaziz.com instead.', 'error');

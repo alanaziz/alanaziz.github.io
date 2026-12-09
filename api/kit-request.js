@@ -1,9 +1,8 @@
 // POST /api/kit-request — the "Let's work together" form on the homepage.
-// Forwards the message to Alan, then emails the sender a "got it" reply
-// carrying a signed link to the full kit (rate card included). Only the
-// owner of the inbox can open that link, which is the whole verification.
+// Forwards the message to Alan and sends nothing to the person who filled it in:
+// Alan replies, and shares the media kit, by hand.
 
-const { FREE_DOMAINS, KIT_DAYS, signToken, esc, fmtDate, sendEmail } = require('./_lib/shared');
+const { FREE_DOMAINS, sendEmail } = require('./_lib/shared');
 
 const TOPICS = { partnership: 'Partnership', inquiry: 'Inquiry' };
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
@@ -42,21 +41,8 @@ module.exports = async (req, res) => {
 
   const domain = email.split('@')[1];
   const free = FREE_DOMAINS.has(domain);
-  // previews link back to their own deployment, so a test runs end to end
-  const origin = process.env.VERCEL_ENV === 'production' || !process.env.VERCEL_URL
-    ? 'https://alanaziz.com'
-    : `https://${process.env.VERCEL_URL}`;
-  const expires = fmtDate(Date.now() + KIT_DAYS * 864e5);
   const notify = process.env.KIT_NOTIFY || 'inquiry@alanaziz.com';
-  // first name only, letters only: the greeting is the one piece of their
-  // text that reaches the inbox they typed, so it can't carry a sentence or a URL
-  const first = (name.split(' ')[0].match(/^[\p{L}\p{M}'’-]{1,24}$/u) || ['there'])[0];
-
   try {
-    // inside the try: signToken throws when KIT_SECRET is missing
-    const link = `${origin}/media-kit/full/?t=${signToken(email)}`;
-
-    // Alan's copy first: if only one email gets out, it should be this one.
     await sendEmail({
       to: notify,
       reply_to: email,
@@ -70,25 +56,8 @@ module.exports = async (req, res) => {
         '',
         message,
         '',
-        `They were sent the full media kit; the link expires ${expires}.`,
-        'Hit reply to answer them directly.',
+        'Nothing was sent to them. Hit reply to answer, and attach the media kit if you want to.',
       ].join('\n'),
-    });
-
-    // Their reply never echoes the message back and greets by first name
-    // only, so the form can't be used to send arbitrary text to someone else's inbox.
-    await sendEmail({
-      to: email,
-      reply_to: notify,
-      subject: 'Creator’s Media Kit - @alanazizreview',
-      html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#222;max-width:520px">
-<p style="margin:0 0 16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 20px">Thanks for reaching out. Here’s my media kit, and I’m looking forward to working together.</p>
-<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#111;color:#fff;font-weight:600;text-decoration:none;padding:12px 22px;border-radius:999px">Download the media kit (PDF) →</a></p>
-<p style="margin:0 0 24px;color:#555;font-size:13px">p/s: This link is strictly confidential and valid until ${expires}.</p>
-<p style="margin:0">Godspeed,<br><strong>@alanazizreview</strong></p>
-</div>`,
-      text: `Hi ${first},\n\nThanks for reaching out. Here's my media kit, and I'm looking forward to working together.\n\nDownload the media kit (PDF):\n${link}\n\np/s: This link is strictly confidential and valid until ${expires}.\n\nGodspeed,\n@alanazizreview`,
     });
   } catch (err) {
     console.error('kit-request failed', err);
